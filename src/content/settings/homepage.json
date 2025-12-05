@@ -1,0 +1,24 @@
+{
+  "heroHeadline": "Vyprávíme příběhy, které zůstanou",
+  "heroSubheading": "Profesionální video produkce, která vaše publikum nezapomene",
+  "ctaText": "Začít projekt",
+  "ctaUrl": "/kontakt",
+  "stats": [
+    {
+      "number": "500",
+      "label": "Projektů",
+      "suffix": "+"
+    },
+    {
+      "number": "15",
+      "label": "Zkušeností",
+      "suffix": " let"
+    },
+    {
+      "number": "24",
+      "label": "Podpora",
+      "suffix": "/7"
+    }
+  ]
+}
+

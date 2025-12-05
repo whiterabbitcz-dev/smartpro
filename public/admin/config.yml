@@ -1,0 +1,377 @@
+# Decap CMS Configuration for Smart-Pro Portfolio
+# https://decapcms.org/docs/configuration-options/
+
+backend:
+  name: git-gateway
+  branch: main # Nebo master, podle vašeho Git nastavení
+
+# Pokud chcete testovat lokálně bez Git
+# backend:
+#   name: test-repo
+
+local_backend: true # Pro development - běží na localhost:8081
+
+media_folder: "public/uploads" # Kde se ukládají uploadované soubory
+public_folder: "/uploads" # Cesta v URL
+
+# Locale
+locale: "cs"
+
+# Hlavní Collections
+collections:
+  # 📁 PROJEKTY (Portfolio)
+  - name: "projects"
+    label: "Portfolio / Projekty"
+    folder: "src/content/projects"
+    create: true
+    slug: "{{year}}-{{month}}-{{slug}}"
+    identifier_field: title
+    extension: "mdx"
+    format: "frontmatter"
+    fields:
+      - label: "Název projektu"
+        name: "title"
+        widget: "string"
+        hint: "Např. 'Promo spot pro XY Brand'"
+        
+      - label: "Klient"
+        name: "client"
+        widget: "string"
+        hint: "Jméno firmy nebo klienta"
+        
+      - label: "Publikováno"
+        name: "publishedDate"
+        widget: "datetime"
+        format: "YYYY-MM-DD"
+        date_format: "DD.MM.YYYY"
+        time_format: false
+        default: ""
+        
+      - label: "Thumbnail (náhledový obrázek)"
+        name: "thumbnail"
+        widget: "image"
+        hint: "16:9 poměr stran, min. 1920x1080px"
+        allow_multiple: false
+        
+      - label: "Preview GIF/WebP (hover efekt)"
+        name: "previewMedia"
+        widget: "image"
+        required: false
+        hint: "Animovaný WebP nebo GIF pro hover preview"
+        
+      - label: "Video URL"
+        name: "videoUrl"
+        widget: "string"
+        hint: "YouTube nebo Vimeo URL (např. https://www.youtube.com/watch?v=dQw4w9WgXcQ)"
+        pattern: 
+          - '^https://(www\.)?(youtube\.com|youtu\.be|vimeo\.com)/.*'
+          - "Musí být platný YouTube nebo Vimeo odkaz"
+          
+      - label: "Video ID (YouTube/Vimeo)"
+        name: "videoId"
+        widget: "string"
+        hint: "Jen ID videa (např. 'dQw4w9WgXcQ' pro YouTube). Vyextrahujte z URL."
+        
+      - label: "Platforma"
+        name: "videoPlatform"
+        widget: "select"
+        options:
+          - { label: "YouTube", value: "youtube" }
+          - { label: "Vimeo", value: "vimeo" }
+        default: "youtube"
+        
+      - label: "Kategorie"
+        name: "categories"
+        widget: "select"
+        multiple: true
+        min: 1
+        max: 3
+        options:
+          - { label: "🎬 Promo & TV Spoty", value: "promo" }
+          - { label: "🎉 Event Video", value: "event" }
+          - { label: "📡 Livestreaming", value: "livestream" }
+          - { label: "🥽 VR & 360°", value: "vr" }
+          - { label: "✨ Animace & Motion", value: "animation" }
+          - { label: "🏢 Corporate", value: "corporate" }
+          
+      - label: "Industry"
+        name: "industry"
+        widget: "select"
+        required: false
+        options:
+          - { label: "Tech & IT", value: "tech" }
+          - { label: "Fashion & Beauty", value: "fashion" }
+          - { label: "Automotive", value: "automotive" }
+          - { label: "FMCG & Retail", value: "fmcg" }
+          - { label: "Sport & Fitness", value: "sport" }
+          - { label: "Vzdělávání", value: "education" }
+          - { label: "Healthcare", value: "healthcare" }
+          - { label: "Jiné", value: "other" }
+          
+      - label: "Featured (Zobrazit na homepage?)"
+        name: "featured"
+        widget: "boolean"
+        default: false
+        hint: "Pokud ANO, projekt se zobrazí v sekci 'Vybrané práce' na homepage"
+        
+      - label: "Pořadí (Featured projekty)"
+        name: "featuredOrder"
+        widget: "number"
+        required: false
+        value_type: "int"
+        min: 1
+        max: 10
+        hint: "Čím nižší číslo, tím výše se zobrazí (pouze pro featured projekty)"
+        
+      - label: "Krátký popis"
+        name: "excerpt"
+        widget: "text"
+        hint: "1-2 věty pro grid cards (max 150 znaků)"
+        pattern:
+          - '^.{10,150}$'
+          - "Popis musí mít 10-150 znaků"
+          
+      - label: "Case Study (Detail projektu)"
+        name: "body"
+        widget: "markdown"
+        hint: "Podrobný popis projektu – challenge, solution, results"
+        modes: ["rich_text", "raw"]
+        editor_components: ["image"]
+        
+      - label: "Výzva (Challenge)"
+        name: "challenge"
+        widget: "text"
+        required: false
+        hint: "Co bylo úkolem / brief od klienta?"
+        
+      - label: "Řešení (Solution)"
+        name: "solution"
+        widget: "text"
+        required: false
+        hint: "Jak jste to vyřešili kreativně?"
+        
+      - label: "Výsledky (Results)"
+        name: "results"
+        widget: "text"
+        required: false
+        hint: "Metriky: views, engagement, ROI, apod."
+        
+      - label: "Technické detaily"
+        name: "technicalDetails"
+        widget: "object"
+        collapsed: true
+        fields:
+          - { label: "Kamery", name: "cameras", widget: "string", required: false }
+          - { label: "Lokace", name: "location", widget: "string", required: false }
+          - { label: "Trvání projektu", name: "duration", widget: "string", required: false }
+          - { label: "Tým (role)", name: "team", widget: "string", required: false }
+          
+      - label: "SEO: Meta Description"
+        name: "metaDescription"
+        widget: "text"
+        required: false
+        pattern:
+          - '^.{50,160}$'
+          - "Meta description by měl mít 50-160 znaků"
+
+  # 👥 TÝM
+  - name: "team"
+    label: "Tým"
+    folder: "src/content/team"
+    create: true
+    slug: "{{slug}}"
+    extension: "md"
+    format: "frontmatter"
+    fields:
+      - label: "Jméno"
+        name: "name"
+        widget: "string"
+        
+      - label: "Role / Pozice"
+        name: "role"
+        widget: "string"
+        hint: "Např. DOP, Střihač, Producent, Režisér"
+        
+      - label: "Fotka"
+        name: "photo"
+        widget: "image"
+        hint: "Preferovaně čtvercová, min. 500x500px"
+        
+      - label: "Bio"
+        name: "bio"
+        widget: "text"
+        required: false
+        hint: "Krátký popis (2-3 věty)"
+        
+      - label: "LinkedIn URL"
+        name: "linkedin"
+        widget: "string"
+        required: false
+        
+      - label: "Instagram handle"
+        name: "instagram"
+        widget: "string"
+        required: false
+        hint: "Např. '@username'"
+        
+      - label: "Pořadí zobrazení"
+        name: "order"
+        widget: "number"
+        value_type: "int"
+        min: 1
+        default: 10
+
+  # 🏢 KLIENTI (Loga)
+  - name: "clients"
+    label: "Klienti"
+    folder: "src/content/clients"
+    create: true
+    slug: "{{slug}}"
+    extension: "md"
+    format: "frontmatter"
+    fields:
+      - label: "Jméno klienta"
+        name: "name"
+        widget: "string"
+        
+      - label: "Logo (SVG nebo PNG)"
+        name: "logo"
+        widget: "image"
+        hint: "Transparentní pozadí, ideálně SVG"
+        
+      - label: "Website"
+        name: "website"
+        widget: "string"
+        required: false
+        
+      - label: "Zobrazit na homepage?"
+        name: "featured"
+        widget: "boolean"
+        default: true
+
+  # 🛠️ SLUŽBY
+  - name: "services"
+    label: "Služby"
+    folder: "src/content/services"
+    create: true
+    slug: "{{slug}}"
+    extension: "md"
+    format: "frontmatter"
+    fields:
+      - label: "Název služby"
+        name: "title"
+        widget: "string"
+        
+      - label: "Ikona/Emoji"
+        name: "icon"
+        widget: "string"
+        hint: "Emoji nebo název ikony (např. 🎬 nebo 'video-camera')"
+        
+      - label: "Krátký popis"
+        name: "excerpt"
+        widget: "text"
+        hint: "150-200 znaků pro card"
+        
+      - label: "Detailní popis"
+        name: "body"
+        widget: "markdown"
+        
+      - label: "Klíčové výhody (bullet points)"
+        name: "benefits"
+        widget: "list"
+        field: { label: "Výhoda", name: "benefit", widget: "string" }
+        
+      - label: "Pořadí"
+        name: "order"
+        widget: "number"
+        value_type: "int"
+        min: 1
+
+  # ⚙️ NASTAVENÍ WEBU
+  - name: "settings"
+    label: "Nastavení webu"
+    files:
+      - label: "Globální nastavení"
+        name: "general"
+        file: "src/content/settings/general.json"
+        fields:
+          - label: "Název webu"
+            name: "siteName"
+            widget: "string"
+            default: "Smart-Pro"
+            
+          - label: "Tagline"
+            name: "tagline"
+            widget: "string"
+            default: "Vyprávíme příběhy, které zůstanou"
+            
+          - label: "Email"
+            name: "email"
+            widget: "string"
+            
+          - label: "Telefon"
+            name: "phone"
+            widget: "string"
+            
+          - label: "Adresa"
+            name: "address"
+            widget: "text"
+            
+          - label: "Social Media"
+            name: "social"
+            widget: "object"
+            fields:
+              - { label: "YouTube", name: "youtube", widget: "string", required: false }
+              - { label: "Instagram", name: "instagram", widget: "string", required: false }
+              - { label: "LinkedIn", name: "linkedin", widget: "string", required: false }
+              - { label: "Facebook", name: "facebook", widget: "string", required: false }
+              - { label: "Vimeo", name: "vimeo", widget: "string", required: false }
+              
+          - label: "Hero Video (Showreel)"
+            name: "heroVideo"
+            widget: "object"
+            fields:
+              - { label: "Video URL (MP4)", name: "url", widget: "string" }
+              - { label: "Poster Image", name: "poster", widget: "image" }
+              
+          - label: "SEO"
+            name: "seo"
+            widget: "object"
+            fields:
+              - { label: "Meta Description", name: "metaDescription", widget: "text" }
+              - { label: "Keywords", name: "keywords", widget: "string" }
+              - { label: "OG Image", name: "ogImage", widget: "image" }
+
+      - label: "Homepage Content"
+        name: "homepage"
+        file: "src/content/settings/homepage.json"
+        fields:
+          - label: "Hero Headline"
+            name: "heroHeadline"
+            widget: "string"
+            default: "Vyprávíme příběhy, které zůstanou"
+            
+          - label: "Hero Subheading"
+            name: "heroSubheading"
+            widget: "text"
+            required: false
+            
+          - label: "CTA Button Text"
+            name: "ctaText"
+            widget: "string"
+            default: "Začít projekt"
+            
+          - label: "CTA Button URL"
+            name: "ctaUrl"
+            widget: "string"
+            default: "/kontakt"
+            
+          - label: "Statistiky (Stats Section)"
+            name: "stats"
+            widget: "list"
+            max: 4
+            fields:
+              - { label: "Číslo", name: "number", widget: "string" }
+              - { label: "Label", name: "label", widget: "string" }
+              - { label: "Suffix", name: "suffix", widget: "string", required: false, hint: "např. '+', 'let', apod." }
+

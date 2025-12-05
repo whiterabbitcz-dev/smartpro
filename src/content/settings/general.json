@@ -1,0 +1,24 @@
+{
+  "siteName": "Smart-Pro",
+  "tagline": "Vyprávíme příběhy, které zůstanou",
+  "email": "info@smart-pro.cz",
+  "phone": "+420 123 456 789",
+  "address": "Praha, Česká republika",
+  "social": {
+    "youtube": "https://youtube.com/@smartpro",
+    "instagram": "https://instagram.com/smartpro",
+    "linkedin": "https://linkedin.com/company/smartpro",
+    "facebook": "",
+    "vimeo": "https://vimeo.com/smartpro"
+  },
+  "heroVideo": {
+    "url": "/hero-showreel.mp4",
+    "poster": "/hero-poster.jpg"
+  },
+  "seo": {
+    "metaDescription": "Profesionální video produkce v Praze. Reklamní videa, livestreaming, VR, animace. 15 let zkušeností, 500+ projektů. Poptejte cenu.",
+    "keywords": "video produkce, reklamní videa, livestreaming, Praha, TV spoty, event video, VR video, animace",
+    "ogImage": "/og-image.jpg"
+  }
+}
+

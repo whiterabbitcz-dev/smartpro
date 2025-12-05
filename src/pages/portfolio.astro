@@ -1,0 +1,167 @@
+---
+/**
+ * Portfolio Page - Grid všech projektů s filtrováním
+ */
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+
+// Fetch all projects sorted by date
+const allProjects = await getCollection('projects');
+const sortedProjects = allProjects.sort((a, b) => 
+  b.data.publishedDate.getTime() - a.data.publishedDate.getTime()
+);
+
+// Get unique categories
+const categories = ['all', 'promo', 'event', 'livestream', 'vr', 'animation', 'corporate'];
+const categoryLabels: Record<string, string> = {
+  all: 'Vše',
+  promo: 'Promo & TV Spoty',
+  event: 'Event Video',
+  livestream: 'Livestreaming',
+  vr: 'VR & 360°',
+  animation: 'Animace',
+  corporate: 'Corporate'
+};
+---
+
+<BaseLayout 
+  title="Portfolio | Smart-Pro"
+  description="Prohlédněte si naše video projekty: TV spoty, event videa, livestreaming, VR a animace pro přední české i zahraniční značky."
+>
+  <!-- Page Header -->
+  <section class="pt-32 pb-16 px-6 bg-gradient-to-b from-dark-900 to-dark-800">
+    <div class="container mx-auto text-center">
+      <h1 class="text-5xl md:text-7xl font-display font-bold mb-6 animate-fade-in">
+        Portfolio
+      </h1>
+      <p class="text-xl text-gray-400 max-w-2xl mx-auto animate-slide-up">
+        Projekty, které vyprávějí příběhy. Od TV spotů po livestreamy – prohlédněte si naši práci.
+      </p>
+    </div>
+  </section>
+
+  <!-- Filters -->
+  <section class="sticky top-20 z-40 bg-dark-900/95 backdrop-blur-sm border-b border-dark-700 py-6 px-6">
+    <div class="container mx-auto">
+      <div class="flex overflow-x-auto gap-3 pb-2 scrollbar-hide">
+        {categories.map(cat => (
+          <button 
+            class="filter-btn whitespace-nowrap px-6 py-2 rounded-full font-medium transition-all"
+            data-category={cat}
+          >
+            {categoryLabels[cat]}
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects Grid -->
+  <section class="py-16 px-6">
+    <div class="container mx-auto">
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {sortedProjects.map(project => (
+          <div 
+            class="project-item"
+            data-categories={JSON.stringify(project.data.categories)}
+          >
+            <ProjectCard 
+              title={project.data.title}
+              client={project.data.client}
+              excerpt={project.data.excerpt}
+              thumbnail={project.data.thumbnail}
+              previewMedia={project.data.previewMedia}
+              categories={project.data.categories}
+              slug={project.slug}
+            />
+          </div>
+        ))}
+      </div>
+      
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden text-center py-16">
+        <p class="text-gray-400 text-lg">Žádné projekty v této kategorii.</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .filter-btn {
+    @apply bg-dark-700 text-gray-300 hover:bg-dark-600;
+  }
+  
+  .filter-btn.active {
+    @apply bg-accent-500 text-white;
+  }
+  
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .project-item {
+    animation: fadeIn 0.5s ease-in-out;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
+<script>
+  // Client-side filtering
+  const filterButtons = document.querySelectorAll('.filter-btn');
+  const projectItems = document.querySelectorAll('.project-item');
+  const emptyState = document.getElementById('empty-state');
+  
+  let activeCategory = 'all';
+  
+  // Set initial active button
+  filterButtons[0]?.classList.add('active');
+  
+  filterButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const category = btn.getAttribute('data-category');
+      
+      // Update active button
+      filterButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      
+      // Filter projects
+      activeCategory = category || 'all';
+      filterProjects();
+    });
+  });
+  
+  function filterProjects() {
+    let visibleCount = 0;
+    
+    projectItems.forEach(item => {
+      const categoriesAttr = item.getAttribute('data-categories');
+      if (!categoriesAttr) return;
+      
+      const categories = JSON.parse(categoriesAttr);
+      
+      if (activeCategory === 'all' || categories.includes(activeCategory)) {
+        item.style.display = 'block';
+        visibleCount++;
+      } else {
+        item.style.display = 'none';
+      }
+    });
+    
+    // Show/hide empty state
+    if (emptyState) {
+      emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+  }
+</script>
+

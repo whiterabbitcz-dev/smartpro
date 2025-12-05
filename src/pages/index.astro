@@ -1,0 +1,283 @@
+---
+/**
+ * Homepage - Smart-Pro Portfolio
+ * Dark mode video production portfolio with showreel hero
+ */
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+
+// Fetch featured projects
+const allProjects = await getCollection('projects');
+const featuredProjects = allProjects
+  .filter(project => project.data.featured)
+  .sort((a, b) => (a.data.featuredOrder || 999) - (b.data.featuredOrder || 999))
+  .slice(0, 3);
+
+// Fetch clients
+const allClients = await getCollection('clients');
+const featuredClients = allClients.filter(client => client.data.featured);
+---
+
+<BaseLayout>
+  <!-- Hero Section - Fullscreen Video Showreel -->
+  <section class="relative h-screen flex items-center justify-center overflow-hidden">
+    <!-- Background Video -->
+    <video 
+      class="absolute inset-0 w-full h-full object-cover"
+      autoplay 
+      muted 
+      loop 
+      playsinline
+      poster="/hero-poster.jpg"
+    >
+      <source src="/hero-showreel.mp4" type="video/mp4" />
+      Váš prohlížeč nepodporuje video.
+    </video>
+    
+    <!-- Overlay -->
+    <div class="absolute inset-0 bg-black/40"></div>
+    
+    <!-- Content -->
+    <div class="relative z-10 text-center px-6 animate-fade-in">
+      <h1 class="font-display text-6xl md:text-8xl font-bold mb-6 tracking-tight">
+        SMART PRO
+      </h1>
+      <p class="text-2xl md:text-3xl font-light mb-8 tracking-wide opacity-90">
+        Vyprávíme příběhy, které zůstanou
+      </p>
+      <a href="#featured" class="scroll-indicator">
+        <svg class="w-8 h-8 animate-bounce mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- Featured Projects Section -->
+  <section id="featured" class="py-24 px-6">
+    <div class="container mx-auto">
+      <!-- Section Header -->
+      <div class="flex justify-between items-end mb-12 animate-slide-up">
+        <div>
+          <h2 class="text-4xl md:text-5xl font-display font-bold mb-4">
+            Vybrané práce
+          </h2>
+          <p class="text-gray-400 text-lg">
+            Projekty, na které jsme nejvíc hrdí
+          </p>
+        </div>
+        <a href="/portfolio" class="hidden md:flex items-center text-accent-500 hover:text-accent-600 font-semibold group">
+          Vše
+          <svg class="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+          </svg>
+        </a>
+      </div>
+      
+      <!-- Projects Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {featuredProjects.map(project => (
+          <ProjectCard 
+            title={project.data.title}
+            client={project.data.client}
+            excerpt={project.data.excerpt}
+            thumbnail={project.data.thumbnail}
+            previewMedia={project.data.previewMedia}
+            categories={project.data.categories}
+            slug={project.slug}
+            class="animate-slide-up"
+          />
+        ))}
+      </div>
+      
+      <!-- Mobile "View All" Button -->
+      <div class="md:hidden text-center mt-12">
+        <a href="/portfolio" class="btn-primary">
+          Zobrazit všechny projekty
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="py-24 px-6 bg-dark-800">
+    <div class="container mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
+        <div class="animate-slide-up">
+          <div class="text-5xl md:text-6xl font-display font-extrabold text-accent-500 mb-2">
+            500+
+          </div>
+          <p class="text-xl text-gray-400">Projektů</p>
+        </div>
+        
+        <div class="animate-slide-up" style="animation-delay: 0.1s;">
+          <div class="text-5xl md:text-6xl font-display font-extrabold text-accent-500 mb-2">
+            15 let
+          </div>
+          <p class="text-xl text-gray-400">Zkušeností</p>
+        </div>
+        
+        <div class="animate-slide-up" style="animation-delay: 0.2s;">
+          <div class="text-5xl md:text-6xl font-display font-extrabold text-accent-500 mb-2">
+            24/7
+          </div>
+          <p class="text-xl text-gray-400">Podpora</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Clients Section -->
+  <section class="py-24 px-6">
+    <div class="container mx-auto">
+      <h2 class="text-3xl md:text-4xl font-display font-bold text-center mb-16 animate-slide-up">
+        Spolupracovali jsme s
+      </h2>
+      
+      <div class="flex flex-wrap justify-center items-center gap-12 md:gap-16">
+        {featuredClients.map((client, index) => (
+          <div 
+            class="grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300 animate-slide-up"
+            style={`animation-delay: ${index * 0.1}s;`}
+          >
+            <img 
+              src={client.data.logo.src} 
+              alt={client.data.name}
+              class="h-12 md:h-16 w-auto"
+              loading="lazy"
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Preview Section -->
+  <section class="py-24 px-6 bg-dark-800">
+    <div class="container mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl md:text-5xl font-display font-bold mb-4 animate-slide-up">
+          Co děláme
+        </h2>
+        <p class="text-gray-400 text-lg animate-slide-up">
+          Od nápadu po miliony views
+        </p>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Service Card 1 -->
+        <div class="bg-dark-700 rounded-lg p-8 hover:bg-dark-600 transition-colors animate-slide-up">
+          <div class="text-4xl mb-4">🎬</div>
+          <h3 class="text-2xl font-display font-semibold mb-3">Promo & TV Spoty</h3>
+          <p class="text-gray-400">
+            Od konceptu po vysílání. Vytváříme reklamní videa, která zaujmou už v první sekundě.
+          </p>
+        </div>
+        
+        <!-- Service Card 2 -->
+        <div class="bg-dark-700 rounded-lg p-8 hover:bg-dark-600 transition-colors animate-slide-up" style="animation-delay: 0.1s;">
+          <div class="text-4xl mb-4">🎉</div>
+          <h3 class="text-2xl font-display font-semibold mb-3">Event Video</h3>
+          <p class="text-gray-400">
+            Zachytíme atmosféru vašeho eventu s filmovou estetikou. Konference, večírky, sport.
+          </p>
+        </div>
+        
+        <!-- Service Card 3 -->
+        <div class="bg-dark-700 rounded-lg p-8 hover:bg-dark-600 transition-colors animate-slide-up" style="animation-delay: 0.2s;">
+          <div class="text-4xl mb-4">📡</div>
+          <h3 class="text-2xl font-display font-semibold mb-3">Livestreaming</h3>
+          <p class="text-gray-400">
+            Profesionální livestreaming s ATEM pultem, více kamerami a HD kvalitou. Nejsme amatéři.
+          </p>
+        </div>
+        
+        <!-- Service Card 4 -->
+        <div class="bg-dark-700 rounded-lg p-8 hover:bg-dark-600 transition-colors animate-slide-up" style="animation-delay: 0.3s;">
+          <div class="text-4xl mb-4">🥽</div>
+          <h3 class="text-2xl font-display font-semibold mb-3">VR & 360°</h3>
+          <p class="text-gray-400">
+            Imerzivní 360° videa a VR zážitky pro marketing, vzdělávání i virtuální prohlídky.
+          </p>
+        </div>
+        
+        <!-- Service Card 5 -->
+        <div class="bg-dark-700 rounded-lg p-8 hover:bg-dark-600 transition-colors animate-slide-up" style="animation-delay: 0.4s;">
+          <div class="text-4xl mb-4">✨</div>
+          <h3 class="text-2xl font-display font-semibold mb-3">Animace & Motion</h3>
+          <p class="text-gray-400">
+            Motion design, 2D/3D animace, infografiky. Když realita nestačí, přidáme grafiku.
+          </p>
+        </div>
+        
+        <!-- Service Card 6 -->
+        <div class="bg-dark-700 rounded-lg p-8 hover:bg-dark-600 transition-colors animate-slide-up" style="animation-delay: 0.5s;">
+          <div class="text-4xl mb-4">🏢</div>
+          <h3 class="text-2xl font-display font-semibold mb-3">Corporate</h3>
+          <p class="text-gray-400">
+            Firemní videa, case studies, tutoriály. Profesionální obsah pro vaši značku.
+          </p>
+        </div>
+      </div>
+      
+      <div class="text-center mt-12">
+        <a href="/sluzby" class="btn-secondary">
+          Prozkoumat všechny služby
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="py-32 px-6 bg-gradient-to-b from-dark-900 to-dark-800">
+    <div class="container mx-auto text-center">
+      <h2 class="text-4xl md:text-5xl font-display font-bold mb-6 animate-slide-up">
+        Máte příběh, který chcete vyprávět?
+      </h2>
+      <p class="text-xl text-gray-400 mb-12 animate-slide-up">
+        Pojďme společně vytvořit video, které vaše publikum nezapomene
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center animate-slide-up">
+        <a href="/kontakt" class="btn-primary text-lg px-8 py-3">
+          Spočítat cenu videa
+        </a>
+        <a href="/kontakt" class="btn-secondary text-lg px-8 py-3">
+          Domluvit call
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Scroll Indicator */
+  .scroll-indicator {
+    @apply text-white/80 hover:text-white transition-colors cursor-pointer;
+  }
+  
+  /* Smooth animation delays are handled inline */
+</style>
+
+<script>
+  // Intersection Observer for scroll animations
+  const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -100px 0px'
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('animate-visible');
+      }
+    });
+  }, observerOptions);
+
+  // Observe all animated elements
+  document.querySelectorAll('.animate-slide-up, .animate-fade-in').forEach(el => {
+    observer.observe(el);
+  });
+</script>
+
